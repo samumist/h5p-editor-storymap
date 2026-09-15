@@ -26,59 +26,104 @@ const MARKER_ICON = L.divIcon({
   tooltipAnchor: [0, -39]
 });
 
-/** @constant {object} MAP_SERVICES Map services. */
+/** @constant {string} OSM_ATTRIBUTION OpenStreetMap contributors attribution snippet. */
+const OSM_ATTRIBUTION =
+  // eslint-disable-next-line max-len
+  '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+
+/**
+ * Build a map service entry. Reduces repetition for the common urlTemplate +
+ * attribution pattern.
+ * @param {object} entry Service entry details.
+ * @param {string} entry.urlTemplate Leaflet tile URL template.
+ * @param {string} entry.attribution Attribution HTML shown in the map corner.
+ * @param {number} [entry.maxZoom] Maximum supported zoom level.
+ * @returns {{urlTemplate: string, options: object}} Normalized service entry.
+ */
+const buildMapService = ({ urlTemplate, attribution, maxZoom }) => {
+  const options = { attribution };
+  if (typeof maxZoom === 'number') {
+    options.maxZoom = maxZoom;
+  }
+  return { urlTemplate, options };
+};
+
+/** @constant {object} MAP_SERVICES Map services keyed by the semantics option value. */
 const MAP_SERVICES = {
-  cartoDB: {
-    urlTemplate: 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',
-    options: {
-      // eslint-disable-next-line
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="http://cartodb.com/attributions">CartoDB</a>',
-    },
-  },
-  esriNATGeoWorldMap: {
-    urlTemplate: 'https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}',
-    options: {
-      // eslint-disable-next-line
-      attribution: '&copy; Esri, USGS &mdash; Esri, TomTom, FAO, NOAA, USGS &mdash; National Geographic, Esri, Garmin, HERE, UNEP-WCMC, USGS, NASA, ESA, METI, NRCAN, GEBCO, NOAA, increment P Corp.',
-      maxZoom: 12,
-    },
-  },
-  esriWorldPhysicalMap: {
-    urlTemplate: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
-    options: {
-      attribution: '&copy; Esri, USGS &mdash; Esri, TomTom, FAO, NOAA, USGS &mdash; US National Park Service',
-      maxZoom: 8,
-    },
-  },
-  esriWorldTopoMap: {
-    urlTemplate: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    options: {
-      // eslint-disable-next-line
-      attribution: '&copy; Esri, NLS, NMA, USGS &mdash; Source: Esri, TomTom, Garmin, METI/NASA, USGS | Esri, HERE, Garmin, USGS, METI/NASA, NGA'
-    },
-  },
-  openStreetMap: {
+  cartoDB: buildMapService({
+    urlTemplate:
+      // eslint-disable-next-line max-len
+      'https://cartodb-basemaps-{s}.global.ssl.fastly.net/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',
+    attribution:
+      // eslint-disable-next-line max-len
+      `${OSM_ATTRIBUTION} &copy; <a href="http://cartodb.com/attributions">CartoDB</a>`,
+  }),
+  esriNATGeoWorldMap: buildMapService({
+    urlTemplate:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution:
+      // eslint-disable-next-line max-len
+      '&copy; Esri, USGS &mdash; Esri, TomTom, FAO, NOAA, USGS &mdash; National Geographic, Esri, Garmin, HERE, UNEP-WCMC, USGS, NASA, ESA, METI, NRCAN, GEBCO, NOAA, increment P Corp.',
+    maxZoom: 12,
+  }),
+  esriWorldPhysicalMap: buildMapService({
+    urlTemplate:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution:
+      // eslint-disable-next-line max-len
+      '&copy; Esri, USGS &mdash; Esri, TomTom, FAO, NOAA, USGS &mdash; US National Park Service',
+    maxZoom: 8,
+  }),
+  esriWorldTopoMap: buildMapService({
+    urlTemplate:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution:
+      // eslint-disable-next-line max-len
+      '&copy; Esri, NLS, NMA, USGS &mdash; Source: Esri, TomTom, Garmin, METI/NASA, USGS | Esri, HERE, Garmin, USGS, METI/NASA, NGA',
+  }),
+  esriWorldImagery: buildMapService({
+    urlTemplate:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution:
+      // eslint-disable-next-line max-len
+      '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+    maxZoom: 19,
+  }),
+  openStreetMap: buildMapService({
     urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    options: {
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-    },
-  },
-  openTopoMap: {
+    attribution: OSM_ATTRIBUTION,
+  }),
+  openTopoMap: buildMapService({
     urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    options: {
-      // eslint-disable-next-line
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, SRTM | &copy; <a href="http://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">(CC BY-SA 3.0)</a>)',
-      maxZoom: 17,
-    },
-  },
+    attribution:
+      // eslint-disable-next-line max-len
+      `${OSM_ATTRIBUTION}, SRTM | &copy; <a href="http://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">(CC BY-SA 3.0)</a>)`,
+    maxZoom: 17,
+  }),
+  // Amap (高德地图) tile services for users in mainland China.
+  // style=6 is the vector (city) basemap; style=7 is the satellite imagery.
+  // Tiles are served in GCJ-02 coordinates, so user-supplied waypoints need
+  // to be converted from WGS-84 to align correctly.
+  amap: buildMapService({
+    urlTemplate:
+      'https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
+    attribution: '&copy; <a href="https://www.amap.com/">高德地图</a>',
+    maxZoom: 18,
+  }),
+  amapSatellite: buildMapService({
+    urlTemplate:
+      'https://webst01.is.autonavi.com/appmaptile?style=7&x={x}&y={y}&z={z}',
+    attribution: '&copy; <a href="https://www.amap.com/">高德地图</a>',
+    maxZoom: 18,
+  }),
 };
 
 /** @constant {number} DEFAULT_ZOOM_LEVEL Default zoom level. */
 const DEFAULT_ZOOM_LEVEL = 13;
 
-/** @constant {number[]} DEFAULT_COORDINATES Default coordinates (H5P Group in Tromsø). */
+/** @constant {number[]} DEFAULT_COORDINATES Default coordinates (Beijing, China). */
 // eslint-disable-next-line
-const DEFAULT_COORDINATES = [69.6456737, 18.9501558];
+const DEFAULT_COORDINATES = [39.91848141642785, 116.3969921072894];
 
 export default class GeoMap {
   /**
@@ -391,14 +436,19 @@ export default class GeoMap {
 
   /**
    * Set map style.
-   * @param {object} mapStyle Map style ({ value: string, label: string }).
+   * @param {object|string} mapStyle Map style as `{ value: string, label: string }`
+   *   (H5P semantics select option) or as the bare style value string.
    */
   setMapStyle(mapStyle) {
-    if (!MAP_SERVICES[mapStyle]) {
+    const mapStyleValue = (typeof mapStyle === 'object' && mapStyle !== null)
+      ? mapStyle.value
+      : mapStyle;
+
+    if (!MAP_SERVICES[mapStyleValue]) {
       return;
     }
 
-    const mapServiceData = MAP_SERVICES[mapStyle];
+    const mapServiceData = MAP_SERVICES[mapStyleValue];
 
     if (this.tileLayer) {
       this.map.removeLayer(this.tileLayer);
