@@ -3,6 +3,7 @@
     "l10n.done": "Fertig",
     "l10n.edit": "Bearbeiten",
     "l10n.remove": "Entfernen",
+    "l10n.hide": "Ausblenden",
     "l10n.moveUp": "Nach oben verschieben",
     "l10n.moveDown": "Nach unten verschieben",
     "l10n.contentRequired": "Du musst einen Inhaltstyp für dieses Element auswählen.",
@@ -30,6 +31,9 @@
     "a11y.buttonZoomIn": "Hineinzoomen",
     "a11y.buttonZoomOut": "Herauszoomen",
     "a11y.buttonPreview": "Vorschau",
+    "a11y.addElement": "Element hinzufügen",
+    "a11y.openSubMenu": "Untermenü öffnen",
+    "a11y.closeSubMenu": "Untermenü schließen",
     "a11y.previewOpened": "Vorschau wurde geöffnet.",
     "a11y.previewClosed": "Vorschau wurde geschlossen."
   }
