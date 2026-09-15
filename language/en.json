@@ -3,6 +3,7 @@
     "l10n.done": "Done",
     "l10n.edit": "Edit",
     "l10n.remove": "Remove",
+    "l10n.hide": "Hide",
     "l10n.moveUp": "Move up",
     "l10n.moveDown": "Move down",
     "l10n.contentRequired": "You need to select a content type for this element.",
@@ -30,6 +31,9 @@
     "a11y.buttonZoomIn": "Zoom in",
     "a11y.buttonZoomOut": "Zoom out",
     "a11y.buttonPreview": "Preview",
+    "a11y.addElement": "Add element",
+    "a11y.openSubMenu": "Open submenu",
+    "a11y.closeSubMenu": "Close submenu",
     "a11y.previewOpened": "Preview was opened.",
     "a11y.previewClosed": "Preview was closed."
   }
