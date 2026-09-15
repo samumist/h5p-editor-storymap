@@ -172,7 +172,17 @@ export default class GeoMap {
    * Build the map.
    */
   buildMap() {
-    this.map = L.map(this.dom).setView(DEFAULT_COORDINATES, this.params.zoomLevelDefault ?? DEFAULT_ZOOM_LEVEL);
+    // Disable the default attribution control. Leaflet hardcodes a small
+    // Ukrainian flag SVG (variable literally named `ukrainianFlag` in the
+    // source) as the prefix of its attribution control, which is unwanted
+    // for a Chinese context. We add a custom attribution control below
+    // with prefix: false so the "© 高德地图" data attribution still
+    // shows but the flag does not.
+    this.map = L.map(this.dom, {
+      attributionControl: false,
+    }).setView(DEFAULT_COORDINATES, this.params.zoomLevelDefault ?? DEFAULT_ZOOM_LEVEL);
+
+    L.control.attribution({ prefix: false }).addTo(this.map);
 
     this.map.on('click', (event) => {
       this.putWaypointOnMap(event);
