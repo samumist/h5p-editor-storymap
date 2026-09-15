@@ -101,7 +101,9 @@ const MAP_SERVICES = {
     maxZoom: 17,
   }),
   // Amap (高德地图) tile services for users in mainland China.
-  // style=6 is the vector (city) basemap; style=7 is the satellite imagery.
+  // style=6 is the vector basemap (with road network and labels).
+  // style=8 is the satellite imagery layer. style=7 is another vector layer
+  // without road network, which we deliberately do not expose.
   // Tiles are served in GCJ-02 coordinates, so user-supplied waypoints need
   // to be converted from WGS-84 to align correctly.
   amap: buildMapService({
@@ -112,7 +114,7 @@ const MAP_SERVICES = {
   }),
   amapSatellite: buildMapService({
     urlTemplate:
-      'https://webst01.is.autonavi.com/appmaptile?style=7&x={x}&y={y}&z={z}',
+      'https://webst01.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}',
     attribution: '&copy; <a href="https://www.amap.com/">高德地图</a>',
     maxZoom: 18,
   }),
@@ -184,9 +186,14 @@ export default class GeoMap {
    * Add search control to the map.
    */
   addSearchControl() {
+    // Use Photon (Komoot's OSM-based geocoder) instead of Nominatim because
+    // Nominatim's usage policy explicitly forbids client-side autocomplete
+    // (its suggest() throws SuggestUnsupportedError), which makes the search
+    // box appear to do nothing while the user types. Photon supports
+    // suggest() out of the box and returns Chinese place names correctly.
     const geoCoder = L.Control.geocoder({
       defaultMarkGeocode: false,
-      geocoder: L.Control.Geocoder.nominatim(),
+      geocoder: L.Control.Geocoder.photon(),
       queryMinLength: 1,
     });
 
