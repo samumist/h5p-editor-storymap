@@ -141,10 +141,15 @@ export default class Waypoint {
    * @returns {object} The parameters for the waypoint.
    */
   getParams() {
+    // Leaflet allows longitudes outside [-180, 180] once the map has been panned
+    // across the antimeridian, and geocoding services reject such coordinates
+    // (Photon responds with HTTP 400), so always store wrapped values.
+    const latLng = this.params.marker.getLatLng().wrap();
+
     return {
       id: this.getId(),
-      latitude: (this.params.marker.getLatLng().lat).toString(),
-      longitude: (this.params.marker.getLatLng().lng).toString(),
+      latitude: latLng.lat.toString(),
+      longitude: latLng.lng.toString(),
       title: this.getTitle(),
       contents: this.getValueForField('contents'),
     };

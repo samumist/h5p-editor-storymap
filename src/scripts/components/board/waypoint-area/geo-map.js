@@ -123,6 +123,12 @@ const MAP_SERVICES = {
 /** @constant {number} DEFAULT_ZOOM_LEVEL Default zoom level. */
 const DEFAULT_ZOOM_LEVEL = 13;
 
+/** @constant {number} MAX_ABSOLUTE_LATITUDE Maximum absolute latitude. */
+const MAX_ABSOLUTE_LATITUDE = 90;
+
+/** @constant {number} MAX_ABSOLUTE_LONGITUDE Maximum absolute longitude. */
+const MAX_ABSOLUTE_LONGITUDE = 180;
+
 /** @constant {number[]} DEFAULT_COORDINATES Default coordinates (Beijing, China). */
 // eslint-disable-next-line
 const DEFAULT_COORDINATES = [39.91848141642785, 116.3969921072894];
@@ -201,12 +207,35 @@ export default class GeoMap {
     // (its suggest() throws SuggestUnsupportedError), which makes the search
     // box appear to do nothing while the user types. Photon supports
     // suggest() out of the box and returns Chinese place names correctly.
-    // Note: leaflet-control-geocoder v42 is ESM only and no longer patches the
-    // global `L`, so the named exports `geocoder` / `geocoders` must be used.
+    // Note: leaflet-control-geocoder v42 is ESM only, so the named exports
+    // `geocoder` / `geocoders` are used.
+    const photon = geocoders.photon();
+
+    // Photon takes the map center as location bias and answers with HTTP 400
+    // for out-of-range coordinates. Such a center can happen with legacy
+    // content, so drop the bias instead of losing search altogether.
+    const withoutInvalidBias = (context) => {
+      const center = context?.map?.getCenter?.();
+      if (!center || typeof center.lat !== 'number' || typeof center.lng !== 'number') {
+        return context;
+      }
+
+      if (Math.abs(center.lat) > MAX_ABSOLUTE_LATITUDE ||
+        Math.abs(center.lng) > MAX_ABSOLUTE_LONGITUDE) {
+        return { ...context, map: undefined };
+      }
+
+      return context;
+    };
+
     const geoCoder = geocoder({
       defaultMarkGeocode: false,
-      geocoder: geocoders.photon(),
+      geocoder: {
+        geocode: (query, context) => photon.geocode(query, withoutInvalidBias(context)),
+        suggest: (query, context) => photon.suggest(query, withoutInvalidBias(context)),
+      },
       queryMinLength: 1,
+      suggestMinLength: 1,
     });
 
     geoCoder.on('markgeocode', (event) => {
@@ -252,7 +281,13 @@ export default class GeoMap {
       return;
     }
 
-    const marker = L.marker([params.latitude, params.longitude], { icon: MARKER_ICON, draggable: true });
+    // Wrap coordinates: content created before longitudes were normalized may
+    // hold values outside [-180, 180] (Leaflet's unwrapped longitude), which
+    // breaks location-aware services. Wrapping here also lets such legacy
+    // content be corrected simply by saving it again.
+    const latLng = L.latLng(params.latitude, params.longitude).wrap();
+
+    const marker = L.marker([latLng.lat, latLng.lng], { icon: MARKER_ICON, draggable: true });
     marker.addTo(this.map);
 
     const waypoint = new Waypoint(
@@ -262,8 +297,8 @@ export default class GeoMap {
         marker: marker,
         waypointParams: {
           id: params.id || H5P.createUUID(),
-          latitude: params.latitude,
-          longitude: params.longitude,
+          latitude: latLng.lat,
+          longitude: latLng.lng,
           title: params.title,
           contents: params.contents || [],
         },
