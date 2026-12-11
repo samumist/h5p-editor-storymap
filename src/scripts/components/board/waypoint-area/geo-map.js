@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import MiniMap from 'leaflet-minimap';
-import 'leaflet-control-geocoder';
+import { geocoder, geocoders } from 'leaflet-control-geocoder';
 import MARKER_SVG from '@assets/marker.svg?inline';
 import { isUsingMouse } from '@services/h5p-util.js';
 import Util from '@services/util.js';
@@ -201,9 +201,11 @@ export default class GeoMap {
     // (its suggest() throws SuggestUnsupportedError), which makes the search
     // box appear to do nothing while the user types. Photon supports
     // suggest() out of the box and returns Chinese place names correctly.
-    const geoCoder = L.Control.geocoder({
+    // Note: leaflet-control-geocoder v42 is ESM only and no longer patches the
+    // global `L`, so the named exports `geocoder` / `geocoders` must be used.
+    const geoCoder = geocoder({
       defaultMarkGeocode: false,
-      geocoder: L.Control.Geocoder.photon(),
+      geocoder: geocoders.photon(),
       queryMinLength: 1,
     });
 
